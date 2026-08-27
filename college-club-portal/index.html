@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Club Management Portal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>🎓 Club Portal <span class="badge">v1.0</span></h1>
+  <div class="userbox">
+    <span id="dateNow"></span>
+    <span>|</span>
+    <span>Data saved locally in your browser</span>
+  </div>
+</header>
+
+<nav id="tabNav">
+  <button data-tab="dashboard" class="active">Dashboard</button>
+  <button data-tab="clubs">Clubs</button>
+  <button data-tab="members">Members</button>
+  <button data-tab="events">Events</button>
+  <button data-tab="attendance">Attendance</button>
+  <button data-tab="dues">Membership Dues</button>
+</nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <div class="tab active" id="dashboard">
+    <div class="grid stats">
+      <div class="card stat-card accent">
+        <h3>Total Clubs</h3>
+        <div class="num" id="statClubs">0</div>
+      </div>
+      <div class="card stat-card green">
+        <h3>Total Members</h3>
+        <div class="num" id="statMembers">0</div>
+      </div>
+      <div class="card stat-card warn">
+        <h3>Upcoming Events</h3>
+        <div class="num" id="statEvents">0</div>
+      </div>
+      <div class="card stat-card">
+        <h3>Dues Pending</h3>
+        <div class="num" id="statDuesPending">₹0</div>
+      </div>
+    </div>
+
+    <div class="section-title">📅 Upcoming Events</div>
+    <table id="dashUpcomingTable">
+      <thead><tr><th>Event</th><th>Club</th><th>Date</th><th>Venue</th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="section-title">🏆 Clubs by Member Count</div>
+    <table id="dashClubTable">
+      <thead><tr><th>Club</th><th>Members</th><th>Status</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- CLUBS -->
+  <div class="tab" id="clubs">
+    <div class="toolbar">
+      <input type="text" id="clubSearch" placeholder="Search clubs...">
+      <button class="btn" onclick="openClubModal()">+ Add Club</button>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Category</th><th>Faculty Advisor</th><th>Members</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="clubsTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- MEMBERS -->
+  <div class="tab" id="members">
+    <div class="toolbar">
+      <input type="text" id="memberSearch" placeholder="Search members...">
+      <select id="memberClubFilter"><option value="">All Clubs</option></select>
+      <button class="btn" onclick="openMemberModal()">+ Add Member</button>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Roll No</th><th>Club</th><th>Role</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="membersTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- EVENTS -->
+  <div class="tab" id="events">
+    <div class="toolbar">
+      <input type="text" id="eventSearch" placeholder="Search events...">
+      <button class="btn" onclick="openEventModal()">+ Add Event</button>
+    </div>
+    <table>
+      <thead><tr><th>Title</th><th>Club</th><th>Date</th><th>Venue</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="eventsTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- ATTENDANCE -->
+  <div class="tab" id="attendance">
+    <div class="toolbar">
+      <select id="attendanceEventSelect"><option value="">Select an event...</option></select>
+      <button class="btn secondary" onclick="markAllPresent()">Mark All Present</button>
+    </div>
+    <table>
+      <thead><tr><th>Member</th><th>Club</th><th>Present</th></tr></thead>
+      <tbody id="attendanceTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- DUES -->
+  <div class="tab" id="dues">
+    <div class="toolbar">
+      <input type="text" id="duesSearch" placeholder="Search by member...">
+      <select id="duesStatusFilter">
+        <option value="">All Status</option>
+        <option value="paid">Paid</option>
+        <option value="pending">Pending</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>Member</th><th>Club</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="duesTableBody"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="clubModalOverlay">
+  <div class="modal">
+    <h2 id="clubModalTitle">Add Club</h2>
+    <input type="hidden" id="clubEditId">
+    <div class="field"><label>Club Name</label><input type="text" id="clubName"></div>
+    <div class="field"><label>Category</label>
+      <select id="clubCategory">
+        <option>Technical</option><option>Cultural</option><option>Sports</option>
+        <option>Literary</option><option>Social Service</option><option>Other</option>
+      </select>
+    </div>
+    <div class="field"><label>Faculty Advisor</label><input type="text" id="clubAdvisor"></div>
+    <div class="field"><label>Description</label><textarea id="clubDesc"></textarea></div>
+    <div class="field"><label>Status</label>
+      <select id="clubStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('clubModalOverlay')">Cancel</button>
+      <button class="btn" onclick="saveClub()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="memberModalOverlay">
+  <div class="modal">
+    <h2 id="memberModalTitle">Add Member</h2>
+    <input type="hidden" id="memberEditId">
+    <div class="field"><label>Full Name</label><input type="text" id="memberName"></div>
+    <div class="field"><label>Roll Number</label><input type="text" id="memberRoll"></div>
+    <div class="field"><label>Club</label><select id="memberClub"></select></div>
+    <div class="field"><label>Role</label>
+      <select id="memberRole"><option>Member</option><option>Secretary</option><option>Vice President</option><option>President</option><option>Treasurer</option></select>
+    </div>
+    <div class="field"><label>Email</label><input type="text" id="memberEmail"></div>
+    <div class="field"><label>Phone</label><input type="text" id="memberPhone"></div>
+    <div class="field"><label>Status</label>
+      <select id="memberStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('memberModalOverlay')">Cancel</button>
+      <button class="btn" onclick="saveMember()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="eventModalOverlay">
+  <div class="modal">
+    <h2 id="eventModalTitle">Add Event</h2>
+    <input type="hidden" id="eventEditId">
+    <div class="field"><label>Title</label><input type="text" id="eventTitle"></div>
+    <div class="field"><label>Club</label><select id="eventClub"></select></div>
+    <div class="field"><label>Date</label><input type="date" id="eventDate"></div>
+    <div class="field"><label>Venue</label><input type="text" id="eventVenue"></div>
+    <div class="field"><label>Description</label><textarea id="eventDesc"></textarea></div>
+    <div class="field"><label>Status</label>
+      <select id="eventStatus"><option value="upcoming">Upcoming</option><option value="done">Done</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('eventModalOverlay')">Cancel</button>
+      <button class="btn" onclick="saveEvent()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
